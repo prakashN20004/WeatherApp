@@ -1,130 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Macha Weather 🌦️</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?q=80&w=2551&auto=format&fit=crop') no-repeat center center/cover;
-            font-family: 'Segoe UI', sans-serif;
-        }
-        .glass {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macha Weather 🌦️</title>
+  <!-- PWA Manifest Link -->
+  <link rel="manifest" href="/manifest.json">
+  <!-- Mobile Theme Color -->
+  <meta name="theme-color" content="#3b82f6">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?q=80&w=2551&auto=format&fit=crop') no-repeat center center/cover;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+  </style>
 </head>
+
 <body class="flex items-center justify-center min-h-screen">
 
-    <div class="glass p-8 rounded-3xl w-96 text-center text-white relative overflow-hidden">
-        
-        <!-- Header -->
-        <h1 class="text-3xl font-bold mb-6 drop-shadow-lg">🌦️ Macha Weather</h1>
+  <div class="glass p-8 rounded-3xl w-96 text-center text-white relative overflow-hidden">
 
-        <!-- Search Box -->
-        <div class="relative mb-6">
-            <input type="text" id="cityInput" placeholder="Enter City (e.g. Chennai)" 
-                class="w-full p-4 rounded-full bg-white/20 border border-white/30 text-white placeholder-gray-200 focus:outline-none focus:bg-white/30 transition shadow-inner">
-            <button onclick="getWeather()" class="absolute right-2 top-2 bg-white text-blue-600 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-100 transition shadow-lg">
-                <i class="fa-solid fa-search"></i>
-            </button>
-        </div>
+    <!-- Header -->
+    <h1 class="text-3xl font-bold mb-6 drop-shadow-lg">🌦️ SkyCast</h1>
 
-        <!-- Loading Spinner (Hidden by default) -->
-        <div id="loading" class="hidden mb-4">
-            <i class="fa-solid fa-spinner fa-spin text-3xl"></i>
-        </div>
-
-        <!-- Weather Info (Hidden by default) -->
-        <div id="weatherBox" class="hidden animate-fade-in">
-            <h2 id="cityName" class="text-2xl font-semibold mb-1">Chennai, IN</h2>
-            <p id="desc" class="text-sm capitalize opacity-80 mb-4">Scattered Clouds</p>
-
-            <div class="flex justify-center items-center gap-4 mb-6">
-                <img id="weatherIcon" src="" alt="icon" class="w-20 h-20 drop-shadow-xl filter drop-shadow-lg">
-                <h1 id="temp" class="text-6xl font-bold drop-shadow-md">32°</h1>
-            </div>
-
-            <!-- Details Grid -->
-            <div class="flex justify-between bg-white/10 p-4 rounded-2xl border border-white/10">
-                <div class="flex flex-col items-center">
-                    <i class="fa-solid fa-water text-blue-300 mb-1"></i>
-                    <p class="text-xs">Humidity</p>
-                    <p id="humidity" class="font-bold">65%</p>
-                </div>
-                <div class="flex flex-col items-center">
-                    <i class="fa-solid fa-wind text-gray-300 mb-1"></i>
-                    <p class="text-xs">Wind Speed</p>
-                    <p id="wind" class="font-bold">4.5 m/s</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Error Message -->
-        <div id="errorMsg" class="hidden mt-4 text-red-200 bg-red-500/20 p-3 rounded-lg border border-red-500/30">
-            Ooru perai sariya podu macha! 😅
-        </div>
-
+    <!-- Search Box -->
+    <div class="relative mb-6">
+      <input type="text" id="cityInput" placeholder="Enter City (e.g. Chennai)"
+        class="w-full p-4 rounded-full bg-white/20 border border-white/30 text-white placeholder-gray-200 focus:outline-none focus:bg-white/30 transition shadow-inner">
+      <button onclick="getWeather()"
+        class="absolute right-2 top-2 bg-white text-blue-600 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-100 transition shadow-lg">
+        <i class="fa-solid fa-search"></i>
+      </button>
     </div>
 
-    <script>
-        const cityInput = document.getElementById('cityInput');
-        
-        // Enter key amukuna search aaganum
-        cityInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") getWeather();
-        });
+    <!-- Loading Spinner (Hidden by default) -->
+    <div id="loading" class="hidden mb-4">
+      <i class="fa-solid fa-spinner fa-spin text-3xl"></i>
+    </div>
 
-        async function getWeather() {
-            const city = cityInput.value;
-            if(!city) return alert("City name podu macha!");
+    <!-- Weather Info (Hidden by default) -->
+    <div id="weatherBox" class="hidden animate-fade-in">
+      <h2 id="cityName" class="text-2xl font-semibold mb-1">Chennai, IN</h2>
+      <p id="desc" class="text-sm capitalize opacity-80 mb-4">Scattered Clouds</p>
 
-            // UI Elements
-            const weatherBox = document.getElementById('weatherBox');
-            const errorMsg = document.getElementById('errorMsg');
-            const loading = document.getElementById('loading');
+      <div class="flex justify-center items-center gap-4 mb-6">
+        <img id="weatherIcon" src="" alt="icon" class="w-20 h-20 drop-shadow-xl filter drop-shadow-lg">
+        <h1 id="temp" class="text-6xl font-bold drop-shadow-md">32°</h1>
+      </div>
 
-            // Reset UI
-            weatherBox.classList.add('hidden');
-            errorMsg.classList.add('hidden');
-            loading.classList.remove('hidden'); // Show loading
+      <!-- Details Grid -->
+      <div class="flex justify-between bg-white/10 p-4 rounded-2xl border border-white/10">
+        <div class="flex flex-col items-center">
+          <i class="fa-solid fa-water text-blue-300 mb-1"></i>
+          <p class="text-xs">Humidity</p>
+          <p id="humidity" class="font-bold">65%</p>
+        </div>
+        <div class="flex flex-col items-center">
+          <i class="fa-solid fa-wind text-gray-300 mb-1"></i>
+          <p class="text-xs">Wind Speed</p>
+          <p id="wind" class="font-bold">4.5 m/s</p>
+        </div>
+      </div>
+    </div>
 
-            try {
-                // Call Namma Server (Backend)
-                const res = await fetch(`/weather?city=${city}`);
-                const data = await res.json();
+    <!-- Error Message -->
+    <div id="errorMsg" class="hidden mt-4 text-red-200 bg-red-500/20 p-3 rounded-lg border border-red-500/30">
+      Ooru perai sariya podu macha! 😅
+    </div>
 
-                loading.classList.add('hidden'); // Hide loading
+  </div>
 
-                if(data.error) {
-                    errorMsg.classList.remove('hidden');
-                    errorMsg.innerText = data.error;
-                } else {
-                    // Update Data
-                    document.getElementById('cityName').innerText = data.city;
-                    document.getElementById('temp').innerText = Math.round(data.temp) + "°";
-                    document.getElementById('desc').innerText = data.desc;
-                    document.getElementById('humidity').innerText = data.humidity + "%";
-                    document.getElementById('wind').innerText = data.wind + " m/s";
-                    
-                    // Icon URL
-                    document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+  <script>
+    const cityInput = document.getElementById('cityInput');
 
-                    // Show Box
-                    weatherBox.classList.remove('hidden');
-                }
-            } catch (err) {
-                loading.classList.add('hidden');
-                errorMsg.classList.remove('hidden');
-            }
+    // Enter key amukuna search aaganum
+    cityInput.addEventListener("keypress", function (event) {
+      if (event.key === "Enter") getWeather();
+    });
+
+    async function getWeather() {
+      const city = cityInput.value;
+      if (!city) return alert("City name podu macha!");
+
+      // UI Elements
+      const weatherBox = document.getElementById('weatherBox');
+      const errorMsg = document.getElementById('errorMsg');
+      const loading = document.getElementById('loading');
+
+      // Reset UI
+      weatherBox.classList.add('hidden');
+      errorMsg.classList.add('hidden');
+      loading.classList.remove('hidden'); // Show loading
+
+      try {
+        // Call Namma Server (Backend)
+        const res = await fetch(`/weather?city=${city}`);
+        const data = await res.json();
+
+        loading.classList.add('hidden'); // Hide loading
+
+        if (data.error) {
+          errorMsg.classList.remove('hidden');
+          errorMsg.innerText = data.error;
+        } else {
+          // Update Data
+          document.getElementById('cityName').innerText = data.city;
+          document.getElementById('temp').innerText = Math.round(data.temp) + "°";
+          document.getElementById('desc').innerText = data.desc;
+          document.getElementById('humidity').innerText = data.humidity + "%";
+          document.getElementById('wind').innerText = data.wind + " m/s";
+
+          // Icon URL
+          document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+
+          // Show Box
+          weatherBox.classList.remove('hidden');
         }
-    </script>
+      } catch (err) {
+        loading.classList.add('hidden');
+        errorMsg.classList.remove('hidden');
+      }
+    }
+  </script>
 </body>
+
 </html>
